@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Gift From Rocks</title>
+    <style>
+        :root {
+            --kiwi-skin: #70543e;
+            --kiwi-green: #a4cc3e;
+            --rose: #ff4d6d;
+        }
+
+        body {
+            background-color: #fff0f3;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* --- Stage 1: The Question --- */
+        #stage1 { z-index: 100; }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 4px solid #ffafcc;
+        }
+        .btn-group { margin-top: 20px; }
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .yes-btn { background: var(--rose); color: white; margin-right: 10px; }
+        .no-btn { background: #eee; color: #777; }
+
+        /* --- Stage 2: The Big Kiwi --- */
+        #stage2 {
+            display: none;
+            position: relative;
+            width: 300px;
+            height: 400px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .kiwi-wrapper {
+            position: relative;
+            width: 200px;
+            height: 280px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        /* Two halves of the kiwi */
+        .kiwi-half {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--kiwi-skin);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #5d4037;
+        }
+
+        /* The green inside pattern */
+        .kiwi-half::after {
+            content: '';
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            background: var(--kiwi-green);
+            border-radius: 50%;
+            border: 4px solid #fff;
+        }
+
+        .left-half { clip-path: inset(0 50% 0 0); }
+        .right-half { clip-path: inset(0 0 0 50%); }
+
+        /* Opening Animation */
+        .kiwi-wrapper.open .left-half { transform: translateX(-120px) rotate(-15deg); }
+        .kiwi-wrapper.open .right-half { transform: translateX(120px) rotate(15deg); }
+
+        /* The Letter inside */
+        .letter {
+            position: absolute;
+            width: 220px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.8s delay 0.3s;
+            z-index: -1;
+            border: 2px solid var(--rose);
+        }
+
+        .kiwi-wrapper.open .letter {
+            opacity: 1;
+            transform: scale(1) translateY(-20px);
+            z-index: 10;
+        }
+
+        /* Falling Items */
+        .item {
+            position: absolute;
+            pointer-events: none;
+            top: -10%;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stage1">
+        <div class="card">
+            <h1>Hi Beautiful! 🌸</h1>
+            <h2>Do you want a gift? 🎁</h2>
+            <div class="btn-group">
+                <button class="yes-btn" onclick="showKiwi()">Yes!</button>
+                <button id="no-btn" class="no-btn" onmouseover="moveNo()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stage2">
+        <div class="kiwi-wrapper" id="kiwiContainer" onclick="openKiwi()">
+            <div class="kiwi-half left-half"></div>
+            <div class="kiwi-half right-half"></div>
+            
+            <div class="letter">
+                <h3 style="color: var(--rose); margin-top: 0;">For You...</h3>
+                <p style="font-size: 1.2rem; color: #333;">
+                    "I love you more than anything in this world"
+                </p>
+                <p style="font-weight: bold; color: #555;">— Rocks</p>
+            </div>
+        </div>
+        <p id="hint" style="position: absolute; bottom: 0; color: #888;">Tap the kiwi to open it!</p>
+    </div>
+
+    <script>
+        // Move the "No" button
+        function moveNo() {
+            const btn = document.getElementById('no-btn');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function showKiwi() {
+            document.getElementById('stage1').style.display = 'none';
+            document.getElementById('stage2').style.display = 'flex';
+        }
+
+        function openKiwi() {
+            const kiwi = document.getElementById('kiwiContainer');
+            if(kiwi.classList.contains('open')) return;
+            
+            kiwi.classList.add('open');
+            document.getElementById('hint').style.display = 'none';
+            
+            // Explosion of Flowers and Rocks
+            const items = ['🌸', '🌹', '🌻', '🌼', '🌷', '🪨', '💎', '🥝'];
+            for(let i=0; i < 100; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'item';
+                    el.innerText = items[Math.floor(Math.random() * items.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 4000);
+                }, i * 60);
+            }
+        }
+    </script>
+</body>
+</html>
